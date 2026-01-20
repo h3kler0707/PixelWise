@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 
 
-# ---------- BASIC TRANSFORMATIONS ----------
+#-----TRANSFORMATIONS--------
 
 def to_grayscale(img: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -53,7 +53,7 @@ def gamma_correction(img: np.ndarray, gamma: float = 1.0) -> np.ndarray:
     return cv2.LUT(img, table)
 
 
-# ---------- BLURRING & NOISE ----------
+# ---------- BLURRING NOISE ----------
 
 def gaussian_blur(img: np.ndarray, kernel_size: int = 5) -> np.ndarray:
     return cv2.GaussianBlur(img, (kernel_size, kernel_size), 0)
@@ -72,64 +72,6 @@ def bilateral_filter(img: np.ndarray, d: int = 9) -> np.ndarray:
 def canny_edge(img: np.ndarray, threshold1: int, threshold2: int) -> np.ndarray:
     gray = to_grayscale(img)
     return cv2.Canny(gray, threshold1, threshold2)
-
-
-def sobel_edge(img: np.ndarray) -> np.ndarray:
-    gray = to_grayscale(img)
-    sobelx = cv2.Sobel(gray, cv2.CV_64F, 1, 0)
-    sobely = cv2.Sobel(gray, cv2.CV_64F, 0, 1)
-    return cv2.magnitude(sobelx, sobely)
-
-
-def laplacian_edge(img: np.ndarray) -> np.ndarray:
-    gray = to_grayscale(img)
-    return cv2.Laplacian(gray, cv2.CV_64F)
-
-
-# ---------- THRESHOLDING ----------
-
-def simple_threshold(img: np.ndarray, thresh: int) -> np.ndarray:
-    gray = to_grayscale(img)
-    _, result = cv2.threshold(gray, thresh, 255, cv2.THRESH_BINARY)
-    return result
-
-
-def adaptive_threshold(img: np.ndarray) -> np.ndarray:
-    gray = to_grayscale(img)
-    return cv2.adaptiveThreshold(
-        gray, 255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY, 11, 2
-    )
-
-
-def otsu_threshold(img: np.ndarray) -> np.ndarray:
-    gray = to_grayscale(img)
-    _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    return result
-
-
-# ---------- MORPHOLOGICAL OPS ----------
-
-def erosion(img: np.ndarray, kernel_size: int = 3) -> np.ndarray:
-    kernel = np.ones((kernel_size, kernel_size), np.uint8)
-    return cv2.erode(img, kernel, iterations=1)
-
-
-def dilation(img: np.ndarray, kernel_size: int = 3) -> np.ndarray:
-    kernel = np.ones((kernel_size, kernel_size), np.uint8)
-    return cv2.dilate(img, kernel, iterations=1)
-
-
-def opening(img: np.ndarray, kernel_size: int = 3) -> np.ndarray:
-    kernel = np.ones((kernel_size, kernel_size), np.uint8)
-    return cv2.morphologyEx(img, cv2.MORPH_OPEN, kernel)
-
-
-def closing(img: np.ndarray, kernel_size: int = 3) -> np.ndarray:
-    kernel = np.ones((kernel_size, kernel_size), np.uint8)
-    return cv2.morphologyEx(img, cv2.MORPH_CLOSE, kernel)
-
 
 # ---------- COLOR SPACE & MASKING ----------
 
@@ -163,9 +105,3 @@ def compress_jpeg(img: np.ndarray, quality: int = 80) -> bytes:
     if not success:
         raise ValueError("Image compression failed")
     return buffer.tobytes()
-
-path = r"C:\CODING\PixelWise\app\image_processing\images\fruits.jpg"
-img = cv2.imread(path)
-result = draw_contours(img)
-cv2.imshow('image',result)
-cv2.waitKey(0)
